@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+  
+  h1, h2, h3, h4, h5, h6 {
+    font-family: 'Outfit', sans-serif;
+  }
+  
+  /* Smooth Custom Scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  
+  ::-webkit-scrollbar-thumb {
+    background: rgba(156, 163, 175, 0.3);
+    border-radius: 9999px;
+  }
+  
+  ::-webkit-scrollbar-thumb:hover {
+    background: rgba(156, 163, 175, 0.5);
+  }
+}
+
+@layer components {
+  /* Premium Glassmorphism Panels */
+  .glass-panel {
+    @apply bg-white/40 dark:bg-dark-card/45 backdrop-blur-md border border-white/20 dark:border-dark-border/40 shadow-xl;
+  }
+
+  .glass-panel-heavy {
+    @apply bg-white/70 dark:bg-dark-card/80 backdrop-blur-lg border border-white/30 dark:border-dark-border/60 shadow-2xl;
+  }
+
+  .glass-input {
+    @apply bg-white/30 dark:bg-dark-bg/40 backdrop-blur-sm border border-slate-200/50 dark:border-dark-border/60 focus:border-brand-green/60 dark:focus:border-brand-green/60 outline-none transition-all duration-300;
+  }
+
+  .glass-button-primary {
+    @apply bg-gradient-to-r from-brand-green to-brand-teal text-white hover:shadow-lg hover:shadow-brand-green/20 active:scale-95 transition-all duration-300;
+  }
+
+  .glass-button-secondary {
+    @apply bg-white/20 dark:bg-dark-card/60 border border-slate-200/40 dark:border-dark-border/50 hover:bg-slate-50/40 dark:hover:bg-dark-bg/60 active:scale-95 transition-all duration-300;
+  }
+
+  /* Chat bubble styles */
+  .bubble-sent {
+    @apply bg-gradient-to-br from-brand-green to-emerald-600 text-white rounded-2xl rounded-tr-none shadow-md shadow-emerald-500/10;
+  }
+
+  .bubble-received {
+    @apply bg-white dark:bg-dark-card border border-slate-100 dark:border-dark-border/40 text-slate-800 dark:text-dark-text rounded-2xl rounded-tl-none shadow-sm;
+  }
+}
+
+/* Custom Dynamic Floating Blobs */
+.bg-blob-green {
+  background: radial-gradient(circle, rgba(16, 185, 129, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.bg-blob-indigo {
+  background: radial-gradient(circle, rgba(99, 102, 241, 0.15) 0%, rgba(255, 255, 255, 0) 70%);
+}
+
+.bg-blob-pink {
+  background: radial-gradient(circle, rgba(236, 72, 153, 0.12) 0%, rgba(255, 255, 255, 0) 70%);
+}
