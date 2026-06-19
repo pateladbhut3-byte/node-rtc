@@ -27,19 +27,26 @@ router.post('/register', async (req, res) => {
       return res.status(400).json({ message: 'Please provide username, email, and password.' });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedUsername = username.trim();
+
     // Check if user already exists
-    let existingUser = await User.findOne({ where: { email } });
+    let existingUser = await User.findOne({ where: { email: normalizedEmail } });
     if (existingUser) {
       return res.status(400).json({ message: 'A user with this email already exists.' });
     }
 
-    existingUser = await User.findOne({ where: { username } });
+    existingUser = await User.findOne({ where: { username: normalizedUsername } });
     if (existingUser) {
       return res.status(400).json({ message: 'Username is already taken.' });
     }
 
     // Create user
-    const user = await User.create({ username, email, password });
+    const user = await User.create({
+      username: normalizedUsername,
+      email: normalizedEmail,
+      password
+    });
 
     // Generate Token
     const token = generateToken(user);
@@ -56,6 +63,10 @@ router.post('/register', async (req, res) => {
     });
   } catch (error) {
     console.error('Registration error:', error);
+    if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
+      const messages = error.errors.map(err => err.message).join(', ');
+      return res.status(400).json({ message: messages });
+    }
     res.status(500).json({ message: 'Server error during registration.' });
   }
 });
@@ -70,8 +81,10 @@ router.post('/login', async (req, res) => {
       return res.status(400).json({ message: 'Please provide both email and password.' });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
     // Find User
-    const user = await User.findOne({ where: { email } });
+    const user = await User.findOne({ where: { email: normalizedEmail } });
     if (!user) {
       return res.status(400).json({ message: 'Invalid credentials.' });
     }
@@ -97,6 +110,10 @@ router.post('/login', async (req, res) => {
     });
   } catch (error) {
     console.error('Login error:', error);
+    if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
+      const messages = error.errors.map(err => err.message).join(', ');
+      return res.status(400).json({ message: messages });
+    }
     res.status(500).json({ message: 'Server error during authentication.' });
   }
 });
@@ -128,7 +145,9 @@ router.post('/forgot-password', async (req, res) => {
       return res.status(400).json({ message: 'Please provide email address.' });
     }
 
-    const user = await User.findOne({ where: { email } });
+    const normalizedEmail = email.toLowerCase().trim();
+
+    const user = await User.findOne({ where: { email: normalizedEmail } });
     if (!user) {
       // Security practice: do not reveal if user does not exist, but for developer testing we can return success
       return res.status(200).json({ message: 'If an account matches that email, a reset PIN has been sent.' });
@@ -144,7 +163,7 @@ router.post('/forgot-password', async (req, res) => {
 
     // PRINT PIN DIRECTLY TO SERVER LOG FOR EASY SANDBOX TESTING!
     console.log('\n======================================================');
-    console.log(`🔑 [PASSWORD RESET REQUEST FOR ${email}]`);
+    console.log(`🔑 [PASSWORD RESET REQUEST FOR ${normalizedEmail}]`);
     console.log(`👉 recovery 6-digit PIN: ${resetPin}`);
     console.log(`⏰ Expiration time: ${expiry.toLocaleTimeString()}`);
     console.log('======================================================\n');
@@ -166,9 +185,11 @@ router.post('/reset-password', async (req, res) => {
       return res.status(400).json({ message: 'Please provide email, recovery PIN, and new password.' });
     }
 
+    const normalizedEmail = email.toLowerCase().trim();
+
     const user = await User.findOne({
       where: {
-        email,
+        email: normalizedEmail,
         resetToken: pin,
         resetTokenExpiry: {
           [Op.gt]: new Date() // Expiry is greater than current time
@@ -189,6 +210,10 @@ router.post('/reset-password', async (req, res) => {
     res.json({ message: 'Password has been reset successfully. You can now login.' });
   } catch (error) {
     console.error('Reset password error:', error);
+    if (error.name === 'SequelizeValidationError' || error.name === 'SequelizeUniqueConstraintError') {
+      const messages = error.errors.map(err => err.message).join(', ');
+      return res.status(400).json({ message: messages });
+    }
     res.status(500).json({ message: 'Server error during password resetting.' });
   }
 });
