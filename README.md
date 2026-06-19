@@ -134,18 +134,56 @@ Open your browser and navigate to `http://localhost:5173`. You can register two 
 
 ---
 
-## ☁️ Deployment Configurations
+## ☁️ Deployment Guide
 
-### Frontend (Vercel)
-A `client/vercel.json` rewrite file is already configured.
-1. Install vercel CLI or link via Vercel GitHub Integration.
-2. In the Vercel dashboard, add the Environment Variable:
-   - `VITE_BACKEND_URL`: Your deployed backend server URL (e.g. `https://aether-server.onrender.com`).
+### Important: WebSocket Requirement
 
-### Backend (Render / Heroku)
-1. Deploy the `server` folder or complete project repository.
-2. Set the start script to `node server.js`.
-3. Configure these environment variables in your server provider console:
-   - `JWT_SECRET`: A secure long random string.
-   - `DB_DIALECT`: `mysql` (or omit to run with SQLite).
-   - Configure MySQL credentials if you are using a cloud database provider like Aiven, Clever Cloud, or RDS.
+This app uses **Socket.io** (WebSockets) for real-time messaging and calling.  
+**Vercel does not support persistent WebSocket connections.**  
+The backend must be deployed on a platform that supports WebSockets natively.
+
+---
+
+### Step 1: Deploy the Backend (Render)
+
+Render supports WebSockets out of the box and has a free tier.
+
+1. Push the project to a GitHub repository.
+2. Go to [Render Dashboard](https://dashboard.render.com) → **New +** → **Web Service**.
+3. Connect your GitHub repo and use these settings:
+   - **Root Directory:** `server`
+   - **Runtime:** `Node`
+   - **Build Command:** `npm install`
+   - **Start Command:** `node server.js`
+   - **Plan:** Free
+4. Add these environment variables:
+   - `JWT_SECRET` → Set a long random string (Render can auto-generate)
+   - `CORS_ORIGIN` → Your Vercel frontend URL (e.g. `https://your-app.vercel.app`)
+5. Deploy and copy the URL (e.g. `https://aether-server.onrender.com`).
+
+> **Note:** SQLite is used by default. Data will persist on Render's paid plans; on the free tier, data resets after inactivity.
+
+---
+
+### Step 2: Deploy the Frontend (Vercel)
+
+1. In the [Vercel Dashboard](https://vercel.com), click **Add New** → **Project**.
+2. Import your GitHub repository.
+3. Set the **Root Directory** to `client`.
+4. Vercel will auto-detect Vite — no build config changes needed.
+5. Add this environment variable:
+   - `VITE_BACKEND_URL` → Your Render server URL (e.g. `https://aether-server.onrender.com`)
+6. Click **Deploy**.
+
+Your app is live at `https://your-app.vercel.app`.
+
+---
+
+### Alternative Backend Hosts
+
+| Platform | WebSocket Support | Notes |
+|----------|-----------------|-------|
+| [Render](https://render.com) | ✅ Native | Free tier, easy setup |
+| [Railway](https://railway.app) | ✅ Native | Free credits to start |
+| [Fly.io](https://fly.io) | ✅ Native | Free allowance, requires Docker |
+| [Heroku](https://heroku.com) | ✅ With worker dyno | Requires WebSocket dyno config |
